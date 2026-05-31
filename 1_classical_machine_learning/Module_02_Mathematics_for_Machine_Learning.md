@@ -704,7 +704,7 @@ $$\text{MSE} = \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2$$
 | **When to use** | Default for regression when outliers are not a concern |
 
 ##### Mean Absolute Error (MAE)
-$$\text{MAE} = \frac{1}{n}\sum_{i=1}^{n}|y_i - \hat{y}_i|$$
+$$\text{MAE} = \frac{1}{n}\sum_{i=1}^{n}\lvert y_i - \hat{y}_i\rvert$$
 
 **In simple terms:** Take each error, take the absolute value, and average. All errors are treated equally regardless of size.
 
@@ -803,10 +803,10 @@ Loss functions are used **during training**. Evaluation metrics are used **after
 
 | Metric | Formula | What It Tells You | Outlier Sensitivity |
 |:---|:---|:---|:---:|
-| **MAE** | $\frac{1}{n}\sum|y_i - \hat{y}_i|$ | Average absolute error | Low |
+| **MAE** | $\frac{1}{n}\sum\lvert y_i - \hat{y}_i\rvert$ | Average absolute error | Low |
 | **MSE** | $\frac{1}{n}\sum(y_i - \hat{y}_i)^2$ | Average squared error | **High** |
 | **RMSE** | $\sqrt{\text{MSE}}$ | Same units as target | High |
-| **MAPE** | $\frac{100}{n}\sum|\frac{y_i - \hat{y}_i}{y_i}|$ | Percentage error | ⚠️ Fails when $y_i \approx 0$ |
+| **MAPE** | $\frac{100}{n}\sum\lvert\frac{y_i - \hat{y}_i}{y_i}\rvert$ | Percentage error | ⚠️ Fails when $y_i \approx 0$ |
 | **$R^2$** | $1 - \frac{\sum(y_i - \hat{y}_i)^2}{\sum(y_i - \bar{y})^2}$ | Fraction of variance explained | Moderate |
 | **Adjusted $R^2$** | Penalizes for extra features | Better for comparing models with different numbers of features | Moderate |
 

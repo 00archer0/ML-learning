@@ -308,10 +308,10 @@ best_threshold = thresholds[np.argmax(f1_scores)]
 
 | Metric | Formula | Outlier Sensitivity | Best For |
 |:---|:---|:---:|:---|
-| **MAE** | $\frac{1}{n}\sum\|y_i - \hat{y}_i\|$ | Low | Robust general-purpose |
+| **MAE** | $\frac{1}{n}\sum\lvert y_i - \hat{y}_i\rvert$ | Low | Robust general-purpose |
 | **MSE** | $\frac{1}{n}\sum(y_i - \hat{y}_i)^2$ | **High** | When large errors matter more |
-| **RMSE** | $\sqrt{MSE}$ | High | Same units as target |
-| **MAPE** | $\frac{100}{n}\sum\|\frac{y_i - \hat{y}_i}{y_i}\|$ | Moderate | Percentage interpretation |
+| **RMSE** | $\sqrt{\text{MSE}}$ | High | Same units as target |
+| **MAPE** | $\frac{100}{n}\sum\lvert\frac{y_i - \hat{y}_i}{y_i}\rvert$ | Moderate | Percentage interpretation |
 | **$R^2$** | $1 - \frac{SS_{res}}{SS_{tot}}$ | Moderate | "How much variance is explained?" |
 
 ---

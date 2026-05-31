@@ -1,0 +1,1647 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Machine Learning — Complete Cheat Sheet</title>
+  <meta name="description" content="A comprehensive ML cheat sheet covering mathematics, models, and evaluation: Linear Algebra, Calculus, Probability, Information Theory, Loss Functions, all major supervised & unsupervised models, and Evaluation Metrics.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"
+    onload="renderMathInElement(document.body, {
+      delimiters: [
+        {left: '$$', right: '$$', display: true},
+        {left: '$', right: '$', display: false}
+      ],
+      throwOnError: false
+    });"></script>
+  <style>
+    /* ─── DESIGN TOKENS ─── */
+    :root {
+      --bg-body: #0f1117;
+      --bg-card: rgba(22, 27, 45, 0.85);
+      --bg-card-hover: rgba(30, 36, 58, 0.92);
+      --bg-section-header: linear-gradient(135deg, #6c5ce7 0%, #a855f7 100%);
+      --bg-subsection: rgba(108, 92, 231, 0.12);
+      --border-card: rgba(108, 92, 231, 0.25);
+      --border-glow: rgba(168, 85, 247, 0.4);
+      --text-primary: #e8eaed;
+      --text-secondary: #a1a5b7;
+      --text-muted: #6c7293;
+      --accent-purple: #a855f7;
+      --accent-blue: #3b82f6;
+      --accent-cyan: #22d3ee;
+      --accent-green: #34d399;
+      --accent-orange: #f59e0b;
+      --accent-pink: #ec4899;
+      --accent-red: #ef4444;
+      --accent-teal: #14b8a6;
+      --formula-bg: rgba(108, 92, 231, 0.08);
+      --formula-border: rgba(108, 92, 231, 0.2);
+      --tag-bg: rgba(108, 92, 231, 0.15);
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-card: 0 4px 24px rgba(0, 0, 0, 0.3), 0 1px 4px rgba(108, 92, 231, 0.1);
+      --shadow-hover: 0 8px 40px rgba(108, 92, 231, 0.2), 0 2px 8px rgba(0, 0, 0, 0.4);
+      --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+
+      /* Phase accent colors */
+      --phase1: #6c5ce7;
+      --phase2: #3b82f6;
+      --phase3: #14b8a6;
+      --phase4: #f59e0b;
+      --phase5: #ef4444;
+      --phase6: #ec4899;
+      --phase7: #10b981;
+      --phase8: #8b5cf6;
+    }
+
+    /* ─── RESET & BASE ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      font-size: 13px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-body);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Background decoration */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background:
+        radial-gradient(ellipse at 20% 10%, rgba(108, 92, 231, 0.08) 0%, transparent 50%),
+        radial-gradient(ellipse at 80% 90%, rgba(59, 130, 246, 0.06) 0%, transparent 50%),
+        radial-gradient(ellipse at 50% 50%, rgba(20, 184, 166, 0.04) 0%, transparent 40%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── HEADER ─── */
+    .header {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 2.5rem 1.5rem 1.5rem;
+      background: linear-gradient(180deg, rgba(108, 92, 231, 0.12) 0%, transparent 100%);
+      border-bottom: 1px solid rgba(108, 92, 231, 0.15);
+    }
+
+    .header h1 {
+      font-size: 2.2rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #a855f7, #3b82f6, #22d3ee);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.3rem;
+    }
+
+    .header .subtitle {
+      font-size: 1rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .header .badge-row {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-top: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 1px solid;
+    }
+
+    .badge-purple { background: rgba(108,92,231,0.15); border-color: rgba(108,92,231,0.3); color: #c4b5fd; }
+    .badge-blue { background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.3); color: #93c5fd; }
+    .badge-teal { background: rgba(20,184,166,0.15); border-color: rgba(20,184,166,0.3); color: #5eead4; }
+    .badge-orange { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.3); color: #fcd34d; }
+    .badge-red { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); color: #fca5a5; }
+    .badge-pink { background: rgba(236,72,153,0.15); border-color: rgba(236,72,153,0.3); color: #f9a8d4; }
+
+    /* ─── JOURNEY MAP ─── */
+    .journey-map {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 1rem 1.5rem;
+      overflow-x: auto;
+      flex-wrap: wrap;
+    }
+
+    .journey-step {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.72rem;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: var(--transition);
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .journey-step:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .journey-step .step-num {
+      width: 1.3rem; height: 1.3rem;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+    }
+
+    .journey-step .arrow { color: var(--text-muted); font-size: 0.9rem; }
+
+    .js-1 { background: rgba(108,92,231,0.15); border-color: rgba(108,92,231,0.3); color: #c4b5fd; }
+    .js-1 .step-num { background: var(--phase1); color: #fff; }
+    .js-2 { background: rgba(59,130,246,0.15); border-color: rgba(59,130,246,0.3); color: #93c5fd; }
+    .js-2 .step-num { background: var(--phase2); color: #fff; }
+    .js-3 { background: rgba(20,184,166,0.15); border-color: rgba(20,184,166,0.3); color: #5eead4; }
+    .js-3 .step-num { background: var(--phase3); color: #fff; }
+    .js-4 { background: rgba(245,158,11,0.15); border-color: rgba(245,158,11,0.3); color: #fcd34d; }
+    .js-4 .step-num { background: var(--phase4); color: #fff; }
+    .js-5 { background: rgba(239,68,68,0.15); border-color: rgba(239,68,68,0.3); color: #fca5a5; }
+    .js-5 .step-num { background: var(--phase5); color: #fff; }
+    .js-6 { background: rgba(236,72,153,0.15); border-color: rgba(236,72,153,0.3); color: #f9a8d4; }
+    .js-6 .step-num { background: var(--phase6); color: #fff; }
+
+    /* ─── MAIN GRID ─── */
+    .grid {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      padding: 1rem 1.5rem 2rem;
+      max-width: 1500px;
+      margin: 0 auto;
+    }
+
+    /* ─── CARD ─── */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius);
+      overflow: hidden;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-card);
+      transition: var(--transition);
+    }
+
+    .card:hover {
+      border-color: var(--border-glow);
+      box-shadow: var(--shadow-hover);
+      transform: translateY(-2px);
+    }
+
+    .card-header {
+      padding: 0.6rem 0.85rem;
+      font-size: 0.9rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .card-header .icon { font-size: 1.1rem; }
+
+    .card-body { padding: 0.6rem 0.85rem 0.85rem; }
+
+    /* Phase-colored headers */
+    .phase1 .card-header { background: linear-gradient(135deg, #6c5ce7 0%, #8b5cf6 100%); }
+    .phase2 .card-header { background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%); }
+    .phase3 .card-header { background: linear-gradient(135deg, #14b8a6 0%, #06b6d4 100%); }
+    .phase4 .card-header { background: linear-gradient(135deg, #f59e0b 0%, #f97316 100%); }
+    .phase5 .card-header { background: linear-gradient(135deg, #ef4444 0%, #f43f5e 100%); }
+    .phase6 .card-header { background: linear-gradient(135deg, #ec4899 0%, #d946ef 100%); }
+    .phase7 .card-header { background: linear-gradient(135deg, #10b981 0%, #059669 100%); }
+    .phase8 .card-header { background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%); }
+
+    /* ─── SUBSECTION ─── */
+    .subsection {
+      margin-bottom: 0.7rem;
+    }
+    .subsection:last-child { margin-bottom: 0; }
+
+    .subsection-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent-purple);
+      margin-bottom: 0.3rem;
+      padding-bottom: 0.2rem;
+      border-bottom: 1px solid rgba(108, 92, 231, 0.15);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .phase1 .subsection-title { color: #a78bfa; border-color: rgba(108,92,231,0.2); }
+    .phase2 .subsection-title { color: #93c5fd; border-color: rgba(59,130,246,0.2); }
+    .phase3 .subsection-title { color: #5eead4; border-color: rgba(20,184,166,0.2); }
+    .phase4 .subsection-title { color: #fcd34d; border-color: rgba(245,158,11,0.2); }
+    .phase5 .subsection-title { color: #fca5a5; border-color: rgba(239,68,68,0.2); }
+    .phase6 .subsection-title { color: #f9a8d4; border-color: rgba(236,72,153,0.2); }
+    .phase7 .subsection-title { color: #6ee7b7; border-color: rgba(16,185,129,0.2); }
+    .phase8 .subsection-title { color: #c4b5fd; border-color: rgba(139,92,246,0.2); }
+
+    /* ─── FORMULA BOX ─── */
+    .formula-box {
+      background: var(--formula-bg);
+      border: 1px solid var(--formula-border);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.6rem;
+      margin: 0.35rem 0;
+      overflow-x: auto;
+      font-size: 0.88rem;
+    }
+
+    .formula-box .katex { font-size: 0.92em; }
+
+    .formula-box.highlight {
+      border-color: rgba(168, 85, 247, 0.4);
+      background: rgba(168, 85, 247, 0.08);
+    }
+
+    /* ─── TEXT HELPERS ─── */
+    .desc {
+      font-size: 0.73rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin: 0.2rem 0;
+    }
+
+    .desc strong {
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .inline-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 0.15rem;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 0.12rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.62rem;
+      font-weight: 600;
+      background: var(--tag-bg);
+      color: var(--accent-purple);
+      margin: 0.1rem 0.15rem 0.1rem 0;
+    }
+
+    .tag-blue { background: rgba(59,130,246,0.15); color: #93c5fd; }
+    .tag-green { background: rgba(52,211,153,0.15); color: #6ee7b7; }
+    .tag-orange { background: rgba(245,158,11,0.15); color: #fcd34d; }
+    .tag-pink { background: rgba(236,72,153,0.15); color: #f9a8d4; }
+    .tag-red { background: rgba(239,68,68,0.15); color: #fca5a5; }
+
+    /* ─── MINI TABLE ─── */
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.7rem;
+      margin: 0.3rem 0;
+    }
+
+    .mini-table th {
+      background: rgba(108, 92, 231, 0.1);
+      padding: 0.3rem 0.5rem;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-bottom: 1px solid rgba(108, 92, 231, 0.15);
+      white-space: nowrap;
+    }
+
+    .mini-table td {
+      padding: 0.25rem 0.5rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+      color: var(--text-primary);
+      vertical-align: top;
+    }
+
+    .mini-table tr:last-child td { border-bottom: none; }
+    .mini-table tr:hover td { background: rgba(108,92,231,0.05); }
+
+    .mini-table .katex { font-size: 0.85em; }
+
+    /* ─── VISUAL BOXES ─── */
+    .insight-box {
+      background: rgba(168, 85, 247, 0.08);
+      border-left: 3px solid var(--accent-purple);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 0.35rem 0.55rem;
+      margin: 0.3rem 0;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    .insight-box strong { color: #c4b5fd; }
+
+    .warning-box {
+      background: rgba(245, 158, 11, 0.08);
+      border-left: 3px solid var(--accent-orange);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 0.35rem 0.55rem;
+      margin: 0.3rem 0;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+    }
+
+    .comparison-row {
+      display: flex;
+      gap: 0.4rem;
+      margin: 0.3rem 0;
+    }
+
+    .comparison-item {
+      flex: 1;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: var(--radius-sm);
+      padding: 0.35rem 0.5rem;
+      font-size: 0.68rem;
+    }
+
+    .comparison-item .label {
+      font-weight: 700;
+      font-size: 0.68rem;
+      margin-bottom: 0.15rem;
+    }
+
+    /* ─── COLUMN SPAN ─── */
+    .card.span-2 { grid-column: span 2; }
+    .card.span-3 { grid-column: span 3; }
+
+    /* ─── SEPARATOR ─── */
+    .sep {
+      border: none;
+      border-top: 1px solid rgba(108, 92, 231, 0.1);
+      margin: 0.4rem 0;
+    }
+
+    /* ─── FOOTER ─── */
+    .footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 1.2rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      border-top: 1px solid rgba(108, 92, 231, 0.1);
+    }
+    .footer a {
+      color: var(--accent-purple);
+      text-decoration: none;
+    }
+
+    /* ─── PRINT ─── */
+    @media print {
+      body { background: #fff; color: #1a1a2e; }
+      body::before { display: none; }
+      .card { break-inside: avoid; box-shadow: none; border: 1px solid #ddd; background: #fff; }
+      .card:hover { transform: none; }
+      .header h1 { background: none; -webkit-text-fill-color: #1a1a2e; }
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 1200px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+      .card.span-3 { grid-column: span 2; }
+    }
+    @media (max-width: 768px) {
+      .grid { grid-template-columns: 1fr; }
+      .card.span-2, .card.span-3 { grid-column: span 1; }
+      .journey-map { flex-direction: column; align-items: center; }
+    }
+
+    /* ─── ANIMATIONS ─── */
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      animation: fadeInUp 0.5s ease-out both;
+    }
+    .card:nth-child(1) { animation-delay: 0.02s; }
+    .card:nth-child(2) { animation-delay: 0.04s; }
+    .card:nth-child(3) { animation-delay: 0.06s; }
+    .card:nth-child(4) { animation-delay: 0.08s; }
+    .card:nth-child(5) { animation-delay: 0.10s; }
+    .card:nth-child(6) { animation-delay: 0.12s; }
+    .card:nth-child(7) { animation-delay: 0.14s; }
+    .card:nth-child(8) { animation-delay: 0.16s; }
+    .card:nth-child(9) { animation-delay: 0.18s; }
+    .card:nth-child(10) { animation-delay: 0.20s; }
+    .card:nth-child(11) { animation-delay: 0.22s; }
+    .card:nth-child(12) { animation-delay: 0.24s; }
+    .card:nth-child(13) { animation-delay: 0.26s; }
+    .card:nth-child(14) { animation-delay: 0.28s; }
+    .card:nth-child(15) { animation-delay: 0.30s; }
+    .card:nth-child(16) { animation-delay: 0.32s; }
+    .card:nth-child(17) { animation-delay: 0.34s; }
+    .card:nth-child(18) { animation-delay: 0.36s; }
+
+    .flow-list {
+      list-style: none;
+      padding: 0;
+      margin: 0.2rem 0;
+    }
+    .flow-list li {
+      position: relative;
+      padding-left: 1rem;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.15rem;
+    }
+    .flow-list li::before {
+      content: '→';
+      position: absolute;
+      left: 0;
+      color: var(--accent-purple);
+      font-weight: 700;
+    }
+
+    .dot-list {
+      list-style: none;
+      padding: 0;
+      margin: 0.15rem 0;
+    }
+    .dot-list li {
+      position: relative;
+      padding-left: 0.85rem;
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.12rem;
+    }
+    .dot-list li::before {
+      content: '•';
+      position: absolute;
+      left: 0;
+      color: var(--accent-cyan);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════════════════════
+     HEADER
+     ════════════════════════════════════════════════════════════ -->
+<header class="header">
+  <h1>Machine Learning — Complete Cheat Sheet</h1>
+  <p class="subtitle">Math, Models & Metrics — Formulas, Intuition & Journey</p>
+  <div class="badge-row">
+    <span class="badge badge-purple">🧮 Linear Algebra</span>
+    <span class="badge badge-blue">📐 Calculus & Optimization</span>
+    <span class="badge badge-teal">📊 Probability & Statistics</span>
+    <span class="badge badge-orange">📡 Information Theory</span>
+    <span class="badge badge-red">🎯 Loss Functions</span>
+    <span class="badge" style="background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.3);color:#6ee7b7">🤖 Supervised Models</span>
+    <span class="badge" style="background:rgba(139,92,246,0.15);border-color:rgba(139,92,246,0.3);color:#c4b5fd">🔍 Unsupervised Models</span>
+    <span class="badge badge-pink">📈 Evaluation Metrics</span>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════════════════════════
+     JOURNEY MAP
+     ════════════════════════════════════════════════════════════ -->
+<nav class="journey-map">
+  <div class="journey-step js-1"><span class="step-num">1</span> Represent Data</div>
+  <span class="arrow" style="color: var(--text-muted); display:flex; align-items:center;">→</span>
+  <div class="journey-step js-2"><span class="step-num">2</span> Find Best Params</div>
+  <span class="arrow" style="color: var(--text-muted); display:flex; align-items:center;">→</span>
+  <div class="journey-step js-3"><span class="step-num">3</span> Handle Uncertainty</div>
+  <span class="arrow" style="color: var(--text-muted); display:flex; align-items:center;">→</span>
+  <div class="journey-step js-4"><span class="step-num">4</span> Measure Information</div>
+  <span class="arrow" style="color: var(--text-muted); display:flex; align-items:center;">→</span>
+  <div class="journey-step js-5"><span class="step-num">5</span> Define Loss</div>
+  <span class="arrow" style="color: var(--text-muted); display:flex; align-items:center;">→</span>
+  <div class="journey-step" style="background:rgba(16,185,129,0.15);border-color:rgba(16,185,129,0.3);color:#6ee7b7"><span class="step-num" style="background:#10b981;color:#fff">6</span> Supervised Models</div>
+  <span class="arrow" style="color: var(--text-muted); display:flex; align-items:center;">→</span>
+  <div class="journey-step" style="background:rgba(139,92,246,0.15);border-color:rgba(139,92,246,0.3);color:#c4b5fd"><span class="step-num" style="background:#8b5cf6;color:#fff">7</span> Unsupervised Models</div>
+  <span class="arrow" style="color: var(--text-muted); display:flex; align-items:center;">→</span>
+  <div class="journey-step js-6"><span class="step-num">8</span> Evaluate Model</div>
+</nav>
+
+<!-- ════════════════════════════════════════════════════════════
+     MAIN GRID
+     ════════════════════════════════════════════════════════════ -->
+<main class="grid">
+
+  <!-- ──────────────────────────────────────────────
+       CARD 1: LINEAR ALGEBRA — Core Operations
+       ────────────────────────────────────────────── -->
+  <div class="card phase1">
+    <div class="card-header"><span class="icon">🧮</span> Linear Algebra — Core Operations</div>
+    <div class="card-body">
+
+      <div class="subsection">
+        <div class="subsection-title">📦 Data Containers</div>
+        <table class="mini-table">
+          <tr><th>Type</th><th>What</th><th>ML Example</th></tr>
+          <tr><td><strong>Scalar</strong></td><td>Single number</td><td>Learning rate, loss value</td></tr>
+          <tr><td><strong>Vector</strong></td><td>1D array</td><td>One data point: $\mathbf{x} = [x_1, x_2, \ldots]^T$</td></tr>
+          <tr><td><strong>Matrix</strong></td><td>2D grid $(m \times n)$</td><td>Dataset: $n$ samples × $d$ features</td></tr>
+          <tr><td><strong>Tensor</strong></td><td>$\geq$3D</td><td>Image batch: $B \times H \times W \times C$</td></tr>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">⚡ The Dot Product</div>
+        <div class="formula-box highlight">
+          $$\mathbf{u} \cdot \mathbf{v} = \sum_{i=1}^{n} u_i v_i = \|\mathbf{u}\| \|\mathbf{v}\| \cos\theta$$
+        </div>
+        <p class="desc"><strong>ML prediction:</strong> $\hat{y} = \mathbf{w} \cdot \mathbf{x} + b$</p>
+        <p class="desc"><strong>Geometric:</strong> $\cos\theta = 0$ ⟹ perpendicular · $\cos\theta = 1$ ⟹ same direction</p>
+        <span class="tag">Linear Regression</span><span class="tag tag-blue">Cosine Similarity</span><span class="tag tag-green">NLP Search</span>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">✖️ Matrix Multiplication</div>
+        <p class="desc">$\mathbf{A}_{m \times n} \cdot \mathbf{B}_{n \times p} = \mathbf{C}_{m \times p}$ — inner dims must match</p>
+        <div class="formula-box">
+          $$\text{Predictions: } \hat{\mathbf{y}} = \mathbf{X}\boldsymbol{\beta} \qquad \text{NN Layer: } \mathbf{h} = \sigma(\mathbf{W}\mathbf{x} + \mathbf{b})$$
+        </div>
+        <div class="warning-box">⚠️ $\mathbf{AB} \neq \mathbf{BA}$ — order matters! &nbsp;Also: $(\mathbf{AB})^T = \mathbf{B}^T\mathbf{A}^T$</div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🔄 Inverse & Normal Equation</div>
+        <div class="formula-box highlight">
+          $$\hat{\boldsymbol{\beta}} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y}$$
+        </div>
+        <p class="desc">Fails if features are multicollinear ($\mathbf{X}^T\mathbf{X}$ non-invertible)</p>
+        <p class="desc"><strong>Ridge fix:</strong> $(\mathbf{X}^T\mathbf{X} + \lambda\mathbf{I})^{-1}\mathbf{X}^T\mathbf{y}$</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────────────────────────────────────────
+       CARD 2: LINEAR ALGEBRA — Eigen & SVD
+       ────────────────────────────────────────────── -->
+  <div class="card phase1">
+    <div class="card-header"><span class="icon">💎</span> Linear Algebra — Eigen, SVD & Norms</div>
+    <div class="card-body">
+
+      <div class="subsection">
+        <div class="subsection-title">🔮 Eigenvalues & Eigenvectors</div>
+        <div class="formula-box highlight">
+          $$\mathbf{A}\mathbf{v} = \lambda\mathbf{v}$$
+        </div>
+        <p class="desc">$\mathbf{v}$ = direction unchanged by $\mathbf{A}$, $\lambda$ = how much it scales</p>
+        <table class="mini-table">
+          <tr><th>Application</th><th>How Used</th></tr>
+          <tr><td><strong>PCA</strong></td><td>Eigenvecs of covariance = max-variance directions</td></tr>
+          <tr><td><strong>Spectral Clustering</strong></td><td>Eigenvecs of graph Laplacian</td></tr>
+          <tr><td><strong>PageRank</strong></td><td>Dominant eigenvector of link matrix</td></tr>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🔬 Singular Value Decomposition (SVD)</div>
+        <div class="formula-box">
+          $$\mathbf{A} = \mathbf{U}\boldsymbol{\Sigma}\mathbf{V}^T \quad \text{(Rotate → Scale → Rotate)}$$
+        </div>
+        <p class="desc">Works on <strong>any</strong> matrix. Keep top-$k$ singular values for best rank-$k$ approximation.</p>
+        <span class="tag">PCA</span><span class="tag tag-blue">Image Compression</span><span class="tag tag-green">RecSys</span><span class="tag tag-orange">Noise Reduction</span>
+      </div>
+
+      <hr class="sep">
+
+      <div class="subsection">
+        <div class="subsection-title">📏 Norms — Measuring Vector Size</div>
+        <table class="mini-table">
+          <tr><th>Norm</th><th>Formula</th><th>ML Use</th></tr>
+          <tr>
+            <td>$L_1$ Manhattan</td>
+            <td>$\|\mathbf{x}\|_1 = \sum |x_i|$</td>
+            <td><strong>Lasso</strong> — sparsity (feature selection)</td>
+          </tr>
+          <tr>
+            <td>$L_2$ Euclidean</td>
+            <td>$\|\mathbf{x}\|_2 = \sqrt{\sum x_i^2}$</td>
+            <td><strong>Ridge</strong> — shrink weights; KNN distance</td>
+          </tr>
+          <tr>
+            <td>$L_\infty$ Max</td>
+            <td>$\|\mathbf{x}\|_\infty = \max |x_i|$</td>
+            <td>Adversarial robustness bounds</td>
+          </tr>
+        </table>
+        <div class="insight-box">
+          <strong>Why $L_1$ → sparsity:</strong> Diamond constraint has sharp corners on axes (weights = 0).
+          $L_2$ circle is smooth — solution rarely lands exactly on an axis.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────────────────────────────────────────
+       CARD 3: CALCULUS — Derivatives & Gradients
+       ────────────────────────────────────────────── -->
+  <div class="card phase2">
+    <div class="card-header"><span class="icon">📐</span> Calculus — Derivatives & Gradients</div>
+    <div class="card-body">
+
+      <div class="subsection">
+        <div class="subsection-title">📈 Key Derivatives</div>
+        <div class="formula-box">
+          $$f'(x) = \lim_{h \to 0} \frac{f(x+h) - f(x)}{h}$$
+        </div>
+        <table class="mini-table">
+          <tr><th>$f(x)$</th><th>$f'(x)$</th><th>Appears In</th></tr>
+          <tr><td>$x^n$</td><td>$nx^{n-1}$</td><td>Polynomial features</td></tr>
+          <tr><td>$e^x$</td><td>$e^x$</td><td>Softmax, exponential family</td></tr>
+          <tr><td>$\ln(x)$</td><td>$1/x$</td><td>Log-likelihood, cross-entropy</td></tr>
+          <tr><td>$\sigma(x) = \frac{1}{1+e^{-x}}$</td><td>$\sigma(x)(1-\sigma(x))$</td><td>Logistic regression</td></tr>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🧭 The Gradient Vector</div>
+        <div class="formula-box highlight">
+          $$\nabla f = \begin{bmatrix} \frac{\partial f}{\partial x_1} \\ \frac{\partial f}{\partial x_2} \\ \vdots \end{bmatrix}$$
+        </div>
+        <ul class="dot-list">
+          <li>Points in direction of <strong>steepest increase</strong></li>
+          <li>$-\nabla f$ = direction of steepest <strong>decrease</strong> (go downhill)</li>
+          <li>$\|\nabla f\|$ = how steep the slope is</li>
+        </ul>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🔗 Chain Rule → Backpropagation</div>
+        <div class="formula-box">
+          $$\frac{d}{dx}f(g(x)) = f'(g(x)) \cdot g'(x)$$
+        </div>
+        <p class="desc">Computes gradients through <strong>stacked layers</strong> — the math behind backprop.</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">📊 Hessian — Curvature</div>
+        <table class="mini-table">
+          <tr><th>Eigenvalues</th><th>Surface Shape</th></tr>
+          <tr><td>All $> 0$</td><td>Local minimum ✅ (bowl)</td></tr>
+          <tr><td>All $< 0$</td><td>Local maximum (hill)</td></tr>
+          <tr><td>Mixed signs</td><td>Saddle point ⚠️</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────────────────────────────────────────
+       CARD 4: OPTIMIZATION — Gradient Descent
+       ────────────────────────────────────────────── -->
+  <div class="card phase2">
+    <div class="card-header"><span class="icon">⛰️</span> Optimization — Gradient Descent</div>
+    <div class="card-body">
+
+      <div class="subsection">
+        <div class="subsection-title">🚀 The Update Rule</div>
+        <div class="formula-box highlight">
+          $$\boldsymbol{\theta}_{\text{new}} = \boldsymbol{\theta}_{\text{old}} - \alpha \nabla L(\boldsymbol{\theta}_{\text{old}})$$
+        </div>
+        <p class="desc">$\alpha$ = learning rate · $\nabla L$ = gradient of loss · minus = go downhill</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🔄 Three Variants</div>
+        <table class="mini-table">
+          <tr><th>Variant</th><th>Data/Step</th><th>Speed</th><th>Stability</th></tr>
+          <tr><td><strong>Batch GD</strong></td><td>All data</td><td>Slow</td><td>Smooth</td></tr>
+          <tr><td><strong>SGD</strong></td><td>1 sample</td><td>Very fast</td><td>Noisy</td></tr>
+          <tr><td><strong>Mini-Batch</strong></td><td>32–256</td><td>Fast</td><td>Balanced ✅</td></tr>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🎯 Learning Rate</div>
+        <div class="comparison-row">
+          <div class="comparison-item">
+            <div class="label" style="color: var(--accent-red);">Too Large →</div>
+            Diverges, overshoots
+          </div>
+          <div class="comparison-item">
+            <div class="label" style="color: var(--accent-orange);">Too Small →</div>
+            Crawls, gets stuck
+          </div>
+          <div class="comparison-item">
+            <div class="label" style="color: var(--accent-green);">Just Right →</div>
+            Smooth convergence ✅
+          </div>
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">⚖️ Convex vs Non-Convex</div>
+        <div class="comparison-row">
+          <div class="comparison-item">
+            <div class="label" style="color: var(--accent-green);">Convex (∪)</div>
+            1 global min. GD guaranteed to find it.<br>
+            <span class="tag tag-green" style="margin-top:0.2rem">MSE</span><span class="tag tag-green">Cross-Entropy</span><span class="tag tag-green">SVM Hinge</span>
+          </div>
+          <div class="comparison-item">
+            <div class="label" style="color: var(--accent-orange);">Non-Convex</div>
+            Many local minima & saddle points.<br>
+            <span class="tag tag-orange" style="margin-top:0.2rem">Neural Nets</span>
+            <span style="font-size:0.63rem; color:var(--text-muted)">SGD noise helps escape bad minima</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────────────────────────────────────────
+       CARD 5: OPTIMIZATION — Advanced Optimizers
+       ────────────────────────────────────────────── -->
+  <div class="card phase2">
+    <div class="card-header"><span class="icon">🏎️</span> Advanced Optimizers & Schedulers</div>
+    <div class="card-body">
+
+      <div class="subsection">
+        <div class="subsection-title">⚙️ Momentum</div>
+        <div class="formula-box">
+          $$\mathbf{v}_t = \beta \mathbf{v}_{t-1} + \nabla L \qquad \boldsymbol{\theta}_t = \boldsymbol{\theta}_{t-1} - \alpha \mathbf{v}_t$$
+        </div>
+        <p class="desc">Accumulates velocity — dampens oscillations in steep valleys.</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">⭐ Adam — The Default</div>
+        <div class="formula-box highlight">
+          $$m_t = \beta_1 m_{t-1} + (1-\beta_1)\nabla L \quad \text{(direction)}$$
+          $$v_t = \beta_2 v_{t-1} + (1-\beta_2)(\nabla L)^2 \quad \text{(magnitude)}$$
+          $$\boldsymbol{\theta}_t = \boldsymbol{\theta}_{t-1} - \frac{\alpha \hat{m}_t}{\sqrt{\hat{v}_t} + \epsilon}$$
+        </div>
+        <p class="desc">Defaults: $\beta_1 = 0.9$, $\beta_2 = 0.999$, $\epsilon = 10^{-8}$</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🏆 Optimizer Comparison</div>
+        <table class="mini-table">
+          <tr><th>Optimizer</th><th>Key Idea</th><th>Best For</th></tr>
+          <tr><td><strong>SGD</strong></td><td>Basic step</td><td>Simple, fine-tuning</td></tr>
+          <tr><td><strong>Momentum</strong></td><td>Velocity</td><td>Faster, smoother</td></tr>
+          <tr><td><strong>AdaGrad</strong></td><td>Per-param LR (accumulates all)</td><td>Sparse / NLP</td></tr>
+          <tr><td><strong>RMSProp</strong></td><td>Per-param LR (recent)</td><td>RNNs</td></tr>
+          <tr><td><strong>Adam</strong></td><td>Momentum + RMSProp</td><td>Default ✅</td></tr>
+          <tr><td><strong>AdamW</strong></td><td>Adam + decoupled decay</td><td>Transformers ✅</td></tr>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">📅 LR Schedulers</div>
+        <table class="mini-table">
+          <tr><th>Scheduler</th><th>How</th></tr>
+          <tr><td>Step Decay</td><td>$\alpha \times 0.1$ every $N$ epochs</td></tr>
+          <tr><td>Cosine Annealing</td><td>LR follows cosine curve ↘</td></tr>
+          <tr><td>Warm-up + Decay</td><td>Ramp up → decay (Transformers)</td></tr>
+          <tr><td>ReduceOnPlateau</td><td>Reduce when val metric stalls</td></tr>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🔒 Lagrange Multipliers</div>
+        <div class="formula-box">
+          $$\mathcal{L}(\mathbf{x}, \lambda) = f(\mathbf{x}) + \lambda \cdot g(\mathbf{x})$$
+        </div>
+        <p class="desc">Constrained optimization → <strong>SVM dual form</strong> · Regularization = constraining weights</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────────────────────────────────────────
+       CARD 6: PROBABILITY — Distributions
+       ────────────────────────────────────────────── -->
+  <div class="card phase3">
+    <div class="card-header"><span class="icon">🎲</span> Probability — Key Distributions</div>
+    <div class="card-body">
+
+      <div class="subsection">
+        <div class="subsection-title">🪙 Discrete Distributions</div>
+        <table class="mini-table">
+          <tr><th>Distribution</th><th>Formula / Model</th><th>ML Use</th></tr>
+          <tr><td><strong>Bernoulli</strong></td><td>$P(X=1)=p$</td><td>Binary classifier output</td></tr>
+          <tr><td><strong>Binomial</strong></td><td>$\binom{n}{k}p^k(1-p)^{n-k}$</td><td>Accuracy over $n$ tests</td></tr>
+          <tr><td><strong>Poisson</strong></td><td>$\frac{\lambda^k e^{-\lambda}}{k!}$</td><td>Count data, anomaly</td></tr>
+          <tr><td><strong>Multinomial</strong></td><td>Multi-category Binomial</td><td>Multi-class NB</td></tr>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">⭐ Gaussian (Normal) — Most Important</div>
+        <div class="formula-box highlight">
+          $$f(x) = \frac{1}{\sigma\sqrt{2\pi}} \exp\!\left(-\frac{(x-\mu)^2}{2\sigma^2}\right)$$
+        </div>
+        <ul class="dot-list">
+          <li><strong>68-95-99.7 rule:</strong> $\mu \pm 1\sigma / 2\sigma / 3\sigma$</li>
+          <li>CLT: averages → Normal regardless of source dist.</li>
+          <li>Linear Reg assumes Gaussian residuals</li>
+        </ul>
+        <span class="tag tag-green">Naive Bayes</span><span class="tag tag-blue">Standardization</span><span class="tag">GMMs</span>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🔔 Central Limit Theorem</div>
+        <div class="formula-box">
+          $$\bar{X}_n \xrightarrow{d} \mathcal{N}\!\left(\mu, \frac{\sigma^2}{n}\right)$$
+        </div>
+        <p class="desc">Sample means → Normal as $n \to \infty$, regardless of original distribution.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────────────────────────────────────────
+       CARD 7: PROBABILITY — Bayes & Estimation
+       ────────────────────────────────────────────── -->
+  <div class="card phase3">
+    <div class="card-header"><span class="icon">🔮</span> Bayes' Theorem & Estimation</div>
+    <div class="card-body">
+
+      <div class="subsection">
+        <div class="subsection-title">🧠 Bayes' Theorem</div>
+        <div class="formula-box highlight">
+          $$P(H|D) = \frac{P(D|H) \cdot P(H)}{P(D)}$$
+        </div>
+        <table class="mini-table">
+          <tr><th>Term</th><th>Meaning</th></tr>
+          <tr><td><strong>Prior</strong> $P(H)$</td><td>Belief before data</td></tr>
+          <tr><td><strong>Likelihood</strong> $P(D|H)$</td><td>How likely data if $H$ true</td></tr>
+          <tr><td><strong>Evidence</strong> $P(D)$</td><td>Overall data probability</td></tr>
+          <tr><td><strong>Posterior</strong> $P(H|D)$</td><td>Updated belief after data</td></tr>
+        </table>
+        <div class="insight-box">
+          <strong>Medical test:</strong> 1% disease rate + 95% accurate test ⟹ positive result = only <strong>16.1%</strong> chance of disease!
+        </div>
+      </div>
+
+      <hr class="sep">
+
+      <div class="subsection">
+        <div class="subsection-title">📊 MLE — Maximum Likelihood Estimation</div>
+        <div class="formula-box">
+          $$\hat{\theta}_{MLE} = \arg\max_\theta \sum_{i} \log P(x_i|\theta)$$
+        </div>
+        <ul class="flow-list">
+          <li>Write likelihood → take log → differentiate → solve</li>
+          <li>Minimizing MSE = MLE under Gaussian noise</li>
+          <li>Minimizing cross-entropy = MLE for Bernoulli</li>
+        </ul>
+        <div class="insight-box"><strong>Most ML loss functions are just negative log-likelihoods!</strong></div>
+      </div>
+
+      <hr class="sep">
+
+      <div class="subsection">
+        <div class="subsection-title">🛡️ MAP — MLE + Prior ⟹ Regularization</div>
+        <div class="formula-box highlight">
+          $$\hat{\theta}_{MAP} = \arg\max_\theta \left[\sum \log P(x_i|\theta) + \log P(\theta)\right]$$
+        </div>
+        <table class="mini-table">
+          <tr><th>Prior on $\theta$</th><th>= Regularization</th></tr>
+          <tr><td>Gaussian $\propto e^{-\theta^2/2\sigma^2}$</td><td><strong>Ridge / $L_2$</strong>: $\lambda\|\theta\|_2^2$</td></tr>
+          <tr><td>Laplacian $\propto e^{-|\theta|/b}$</td><td><strong>Lasso / $L_1$</strong>: $\lambda\|\theta\|_1$</td></tr>
+          <tr><td>Uniform (no prior)</td><td>No regularization (pure MLE)</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────────────────────────────────────────
+       CARD 8: STATISTICS — Covariance & Testing
+       ────────────────────────────────────────────── -->
+  <div class="card phase3">
+    <div class="card-header"><span class="icon">📊</span> Statistics — Covariance & Testing</div>
+    <div class="card-body">
+
+      <div class="subsection">
+        <div class="subsection-title">📐 Core Statistics</div>
+        <table class="mini-table">
+          <tr><th>Measure</th><th>Formula</th><th>What It Tells You</th></tr>
+          <tr><td><strong>Mean</strong></td><td>$E[X] = \sum x_i \cdot p(x_i)$</td><td>Center / expected value</td></tr>
+          <tr><td><strong>Variance</strong></td><td>$\text{Var}(X) = E[(X - \mu)^2]$</td><td>Spread around mean</td></tr>
+          <tr><td><strong>Covariance</strong></td><td>$\text{Cov}(X,Y) = E[(X-\mu_X)(Y-\mu_Y)]$</td><td>Do $X,Y$ move together?</td></tr>
+          <tr><td><strong>Correlation</strong></td><td>$\rho = \frac{\text{Cov}(X,Y)}{\sigma_X \sigma_Y}$</td><td>Standardized: $[-1, +1]$</td></tr>
+        </table>
+        <p class="desc"><strong>Covariance matrix</strong> → foundation of PCA, LDA, GMMs</p>
+        <div class="warning-box">⚠️ Correlation ≠ Causation. Zero correlation ≠ independence (non-linear deps still possible).</div>
+      </div>
+
+      <hr class="sep">
+
+      <div class="subsection">
+        <div class="subsection-title">🧪 Hypothesis Testing</div>
+        <ul class="dot-list">
+          <li><strong>$H_0$</strong> (null): "no effect" · <strong>$H_1$</strong>: "effect exists"</li>
+          <li><strong>p-value</strong> = $P(\text{data this extreme} | H_0 \text{ true})$</li>
+          <li>Small p-value → reject $H_0$ → evidence for $H_1$</li>
+        </ul>
+        <table class="mini-table">
+          <tr><th></th><th>$H_0$ True</th><th>$H_0$ False</th></tr>
+          <tr><td><strong>Reject $H_0$</strong></td><td style="color:#fca5a5">Type I (FP) → Precision ↓</td><td style="color:#6ee7b7">Correct ✅</td></tr>
+          <tr><td><strong>Keep $H_0$</strong></td><td style="color:#6ee7b7">Correct ✅</td><td style="color:#fca5a5">Type II (FN) → Recall ↓</td></tr>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">📏 Confidence Intervals</div>
+        <div class="formula-box">
+          $$\text{CI}_{95\%} = \bar{x} \pm 1.96 \cdot \frac{\sigma}{\sqrt{n}}$$
+        </div>
+        <p class="desc">95% of similarly-built intervals contain the true value.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────────────────────────────────────────
+       CARD 9: INFORMATION THEORY
+       ────────────────────────────────────────────── -->
+  <div class="card phase4">
+    <div class="card-header"><span class="icon">📡</span> Information Theory</div>
+    <div class="card-body">
+
+      <div class="subsection">
+        <div class="subsection-title">🎰 Entropy — Measuring Uncertainty</div>
+        <div class="formula-box highlight">
+          $$H(X) = -\sum p(x_i) \log_2 p(x_i)$$
+        </div>
+        <table class="mini-table">
+          <tr><th>Scenario</th><th>Entropy</th><th>Interpretation</th></tr>
+          <tr><td>Fair coin (50/50)</td><td>$H = 1$ bit</td><td>Max uncertainty</td></tr>
+          <tr><td>Biased (90/10)</td><td>$H = 0.47$ bits</td><td>Pretty sure</td></tr>
+          <tr><td>Certain (100/0)</td><td>$H = 0$</td><td>No surprise</td></tr>
+        </table>
+        <p class="desc"><strong>Decision Trees:</strong> Split = feature that reduces entropy the most.</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🎯 Cross-Entropy — Classification Loss</div>
+        <div class="formula-box highlight">
+          $$H(p, q) = -\sum p(x_i) \log q(x_i)$$
+        </div>
+        <p class="desc"><strong>Binary:</strong> $L = -[y\log\hat{y} + (1-y)\log(1-\hat{y})]$</p>
+        <p class="desc"><strong>Multi-class:</strong> $L = -\sum_{k} y_k \log \hat{y}_k$</p>
+        <div class="insight-box"><strong>Confident + Wrong</strong> ($y=1, \hat{y}=0.01$) → Loss = 4.61 🔥<br>
+          <strong>Confident + Right</strong> ($y=1, \hat{y}=0.99$) → Loss = 0.01 ✅</div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">📏 KL Divergence</div>
+        <div class="formula-box">
+          $$D_{KL}(p \| q) = \sum p(x_i) \log \frac{p(x_i)}{q(x_i)} = H(p,q) - H(p)$$
+        </div>
+        <ul class="dot-list">
+          <li>Always $\geq 0$; equals 0 when $p = q$</li>
+          <li><strong>Not symmetric:</strong> $D_{KL}(p\|q) \neq D_{KL}(q\|p)$</li>
+          <li>Min cross-entropy = min KL divergence (since $H(p)$ is constant)</li>
+        </ul>
+        <span class="tag tag-orange">VAEs</span><span class="tag">Knowledge Distillation</span>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🌳 Information Gain & Mutual Info</div>
+        <div class="formula-box">
+          $$\text{IG}(S, A) = H(S) - \sum_v \frac{|S_v|}{|S|} H(S_v)$$
+        </div>
+        <div class="formula-box">
+          $$I(X; Y) = H(X) - H(X|Y)$$
+        </div>
+        <p class="desc"><strong>IG:</strong> Decision tree splitting criterion. <strong>MI:</strong> Feature selection — captures <em>non-linear</em> dependencies (unlike correlation).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────────────────────────────────────────
+       CARD 10: LOSS FUNCTIONS — Regression
+       ────────────────────────────────────────────── -->
+  <div class="card phase5">
+    <div class="card-header"><span class="icon">🎯</span> Loss Functions — Regression</div>
+    <div class="card-body">
+
+      <div class="subsection">
+        <div class="subsection-title">📉 MSE — Default Regression Loss</div>
+        <div class="formula-box highlight">
+          $$\text{MSE} = \frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2$$
+        </div>
+        <ul class="dot-list">
+          <li>Squares errors → big errors punished heavily</li>
+          <li>Convex → guaranteed global min for linear models</li>
+          <li>= MLE under <strong>Gaussian</strong> noise</li>
+        </ul>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">📉 MAE — Robust Alternative</div>
+        <div class="formula-box">
+          $$\text{MAE} = \frac{1}{n}\sum_{i=1}^{n}|y_i - \hat{y}_i|$$
+        </div>
+        <p class="desc">No squaring → robust to outliers · = MLE under <strong>Laplacian</strong> noise</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">📉 RMSE — Interpretable MSE</div>
+        <div class="formula-box">
+          $$\text{RMSE} = \sqrt{\text{MSE}} \quad \text{(same units as target)}$$
+        </div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">📉 Huber Loss — Best of Both</div>
+        <div class="formula-box">
+          $$L_\delta = \begin{cases} \frac{1}{2}(y - \hat{y})^2 & |y - \hat{y}| \leq \delta \\ \delta|y - \hat{y}| - \frac{1}{2}\delta^2 & \text{otherwise} \end{cases}$$
+        </div>
+        <p class="desc">MSE for small errors (smooth) + MAE for large (robust). $\delta$ controls crossover.</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🆚 Quick Comparison</div>
+        <table class="mini-table">
+          <tr><th>Loss</th><th>Outlier Robust?</th><th>Probabilistic Assumption</th></tr>
+          <tr><td><strong>MSE</strong></td><td>❌ Sensitive</td><td>Gaussian noise</td></tr>
+          <tr><td><strong>MAE</strong></td><td>✅ Robust</td><td>Laplacian noise</td></tr>
+          <tr><td><strong>Huber</strong></td><td>✅ Balanced</td><td>Hybrid</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────────────────────────────────────────
+       CARD 11: LOSS FUNCTIONS — Classification
+       ────────────────────────────────────────────── -->
+  <div class="card phase5">
+    <div class="card-header"><span class="icon">🏷️</span> Loss Functions — Classification</div>
+    <div class="card-body">
+
+      <div class="subsection">
+        <div class="subsection-title">📊 Binary Cross-Entropy (Log Loss)</div>
+        <div class="formula-box highlight">
+          $$L = -\frac{1}{n}\sum\left[y_i \log(\hat{y}_i) + (1-y_i)\log(1-\hat{y}_i)\right]$$
+        </div>
+        <ul class="dot-list">
+          <li>MLE under Bernoulli assumption</li>
+          <li>Penalizes confident wrong predictions exponentially</li>
+        </ul>
+        <span class="tag">Logistic Regression</span><span class="tag tag-blue">Binary NN</span>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">📊 Categorical Cross-Entropy</div>
+        <div class="formula-box">
+          $$L = -\frac{1}{n}\sum_{i=1}^{n}\sum_{k=1}^{K} y_{ik} \log(\hat{y}_{ik})$$
+        </div>
+        <p class="desc">Multi-class · Used with <strong>Softmax</strong> output layer</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">⚔️ Hinge Loss (SVM)</div>
+        <div class="formula-box">
+          $$L = \max(0,\ 1 - y \cdot f(x))$$
+        </div>
+        <p class="desc">Zero loss if correct & confident. Linear penalty inside margin → <strong>sparse solutions</strong> (only support vectors matter).</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🔍 Focal Loss (Imbalanced Data)</div>
+        <div class="formula-box">
+          $$L = -\alpha_t (1-\hat{y}_t)^\gamma \log(\hat{y}_t)$$
+        </div>
+        <p class="desc">Down-weights easy examples, focuses on hard/misclassified ones. $\gamma$ controls focusing.</p>
+        <span class="tag tag-orange">Object Detection</span><span class="tag tag-red">Imbalanced Datasets</span>
+      </div>
+
+      <hr class="sep">
+
+      <div class="subsection">
+        <div class="subsection-title">⚡ Loss vs Metric</div>
+        <div class="comparison-row">
+          <div class="comparison-item">
+            <div class="label" style="color: var(--accent-red);">Loss Function</div>
+            During training · must be differentiable<br>
+            <em style="font-size:0.62rem">Cross-entropy, MSE, Hinge</em>
+          </div>
+          <div class="comparison-item">
+            <div class="label" style="color: var(--accent-pink);">Eval Metric</div>
+            After training · can be anything<br>
+            <em style="font-size:0.62rem">F1, AUC-ROC, RMSE, MAPE</em>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       SUPERVISED MODELS
+       ══════════════════════════════════════════════════ -->
+
+  <!-- ──────────────────────────────────────────────
+       CARD: LINEAR REGRESSION & REGULARIZATION
+       ────────────────────────────────────────────── -->
+  <div class="card phase7">
+    <div class="card-header"><span class="icon">📈</span> Linear Regression & Regularization</div>
+    <div class="card-body">
+
+      <div class="subsection">
+        <div class="subsection-title">📐 Simple & Multiple Linear Regression</div>
+        <div class="formula-box highlight">
+          $$\hat{y} = \beta_0 + \beta_1 x_1 + \ldots + \beta_p x_p = \mathbf{X}\boldsymbol{\beta}$$
+        </div>
+        <p class="desc">Each $\beta_j$ = change in $y$ per unit increase in $x_j$, holding others constant.</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🎯 Solving: Normal Equation vs GD</div>
+        <div class="formula-box">
+          $$\hat{\boldsymbol{\beta}} = (\mathbf{X}^T\mathbf{X})^{-1}\mathbf{X}^T\mathbf{y} \quad \text{(closed-form, } O(p^3)\text{)}$$
+        </div>
+        <p class="desc"><strong>Simple case:</strong> $\hat{\beta}_1 = \frac{\text{Cov}(X,Y)}{\text{Var}(X)}$, &nbsp; $\hat{\beta}_0 = \bar{y} - \hat{\beta}_1\bar{x}$</p>
+        <p class="desc">Use <strong>Gradient Descent</strong> when $p > 10{,}000$ features.</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🛡️ Regularized Variants</div>
+        <table class="mini-table">
+          <tr><th>Model</th><th>Loss</th><th>Key Property</th></tr>
+          <tr><td><strong>Ridge ($L_2$)</strong></td><td>$\text{MSE} + \lambda\sum\beta_j^2$</td><td>Shrinks weights, fixes multicollinearity</td></tr>
+          <tr><td><strong>Lasso ($L_1$)</strong></td><td>$\text{MSE} + \lambda\sum|\beta_j|$</td><td>Drives weights to 0 → feature selection</td></tr>
+          <tr><td><strong>Elastic Net</strong></td><td>$\text{MSE} + \lambda[\alpha L_1 + (1-\alpha) L_2]$</td><td>Groups correlated features</td></tr>
+        </table>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">⚠️ LINE Assumptions</div>
+        <ul class="dot-list">
+          <li><strong>L</strong>inearity — true relationship is linear</li>
+          <li><strong>I</strong>ndependence — errors not correlated</li>
+          <li><strong>N</strong>ormality — residuals ~Gaussian</li>
+          <li><strong>E</strong>qual variance — homoscedasticity</li>
+        </ul>
+        <p class="desc"><strong>VIF</strong> detects multicollinearity: $\text{VIF}_j = \frac{1}{1-R_j^2}$; VIF > 10 = severe.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────────────────────────────────────────
+       CARD: LOGISTIC REGRESSION & LDA
+       ────────────────────────────────────────────── -->
+  <div class="card phase7">
+    <div class="card-header"><span class="icon">🔮</span> Logistic Regression & Classification</div>
+    <div class="card-body">
+
+      <div class="subsection">
+        <div class="subsection-title">📊 Sigmoid → Probability</div>
+        <div class="formula-box highlight">
+          $$P(y=1|\mathbf{x}) = \sigma(\boldsymbol{\beta}^T\mathbf{x}) = \frac{1}{1 + e^{-\boldsymbol{\beta}^T\mathbf{x}}}$$
+        </div>
+        <p class="desc"><strong>Log-odds:</strong> $\log\frac{p}{1-p} = \boldsymbol{\beta}^T\mathbf{x}$ — model is linear in log-odds space.</p>
+        <p class="desc"><strong>Odds ratio:</strong> $e^{\beta_j}$ = multiplicative change in odds per unit increase in $x_j$.</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🎯 Loss: Binary Cross-Entropy (MLE)</div>
+        <div class="formula-box">
+          $$L = -\frac{1}{n}\sum[y_i \log\hat{y}_i + (1-y_i)\log(1-\hat{y}_i)]$$
+        </div>
+        <p class="desc">No closed-form solution → iterative optimization (GD or Newton-Raphson).</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🌐 Multi-Class Extensions</div>
+        <table class="mini-table">
+          <tr><th>Method</th><th>How</th></tr>
+          <tr><td><strong>One-vs-Rest</strong></td><td>$K$ binary classifiers, pick highest prob</td></tr>
+          <tr><td><strong>Softmax</strong></td><td>$P(y=k) = \frac{e^{\boldsymbol{\beta}_k^T\mathbf{x}}}{\sum_j e^{\boldsymbol{\beta}_j^T\mathbf{x}}}$</td></tr>
+        </table>
+      </div>
+
+      <hr class="sep">
+
+      <div class="subsection">
+        <div class="subsection-title">🧬 LDA (Linear Discriminant Analysis)</div>
+        <p class="desc"><strong>Generative</strong> classifier: models each class as Gaussian, shared covariance → <strong>linear</strong> boundary.</p>
+        <div class="formula-box">
+          $$J(\mathbf{w}) = \frac{\mathbf{w}^T \mathbf{S}_B \mathbf{w}}{\mathbf{w}^T \mathbf{S}_W \mathbf{w}} \quad \text{(Fisher's criterion)}$$
+        </div>
+        <p class="desc">Max class separation / min within-class spread. Also used for dimensionality reduction ($K-1$ dims).</p>
+        <p class="desc"><strong>QDA:</strong> Each class gets its own covariance → <strong>quadratic</strong> boundary.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────────────────────────────────────────
+       CARD: SVM & KNN & NAIVE BAYES
+       ────────────────────────────────────────────── -->
+  <div class="card phase7">
+    <div class="card-header"><span class="icon">⚔️</span> SVM, KNN & Naive Bayes</div>
+    <div class="card-body">
+
+      <div class="subsection">
+        <div class="subsection-title">🛡️ Support Vector Machine</div>
+        <div class="formula-box highlight">
+          $$\min \frac{1}{2}\|\mathbf{w}\|^2 + C\sum \xi_i \quad \text{s.t. } y_i(\mathbf{w}^T\mathbf{x}_i + b) \geq 1 - \xi_i$$
+        </div>
+        <p class="desc"><strong>Max margin</strong> classifier. Only <strong>support vectors</strong> (boundary points) define the model.</p>
+        <p class="desc"><strong>$C$</strong> = penalty for violations. Large $C$ → narrow margin (overfit). Small $C$ → wide margin (underfit).</p>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🔮 Kernel Trick</div>
+        <div class="formula-box">
+          $$K(\mathbf{x}_i, \mathbf{x}_j) = \phi(\mathbf{x}_i) \cdot \phi(\mathbf{x}_j) \quad \text{(dot product in higher dim)}$$
+        </div>
+        <table class="mini-table">
+          <tr><th>Kernel</th><th>Formula</th><th>Use</th></tr>
+          <tr><td><strong>Linear</strong></td><td>$\mathbf{x}_i \cdot \mathbf{x}_j$</td><td>Text, high-dim sparse</td></tr>
+          <tr><td><strong>RBF</strong> ⭐</td><td>$e^{-\gamma\|\mathbf{x}_i - \mathbf{x}_j\|^2}$</td><td>Default. Infinite dims</td></tr>
+          <tr><td><strong>Poly</strong></td><td>$(\gamma \mathbf{x}_i \cdot \mathbf{x}_j + r)^d$</td><td>Polynomial relationships</td></tr>
+        </table>
+        <p class="desc">$\gamma$ = influence radius. Large → wiggly (overfit). Small → smooth (underfit).</p>
+        <div class="warning-box">⚠️ Feature scaling mandatory! Training: $O(n^2)$–$O(n^3)$.</div>
+      </div>
+
+      <hr class="sep">
+
+      <div class="subsection">
+        <div class="subsection-title">👥 K-Nearest Neighbors</div>
+        <p class="desc"><strong>Lazy learning</strong> — no training! Stores data, computes at prediction time.</p>
+        <div class="formula-box">
+          $$d_{\text{Euclid}} = \sqrt{\sum(x_i - y_i)^2} \quad d_{\text{Manhattan}} = \sum|x_i - y_i|$$
+        </div>
+        <ul class="dot-list">
+          <li><strong>Classification:</strong> majority vote of $K$ nearest</li>
+          <li><strong>Regression:</strong> average of $K$ nearest</li>
+          <li>Small $K$ → overfit, Large $K$ → underfit. Default: $K=5$ or $\sqrt{n}$</li>
+          <li><strong>Weighted:</strong> $w_i = 1/d_i^2$ — closer neighbors vote louder</li>
+        </ul>
+        <div class="warning-box">⚠️ Feature scaling mandatory! Curse of dimensionality >20 features.</div>
+      </div>
+
+      <hr class="sep">
+
+      <div class="subsection">
+        <div class="subsection-title">📧 Naive Bayes</div>
+        <div class="formula-box highlight">
+          $$\hat{y} = \arg\max_y \left[\log P(y) + \sum_{j=1}^{p} \log P(x_j|y)\right]$$
+        </div>
+        <p class="desc"><strong>"Naive"</strong> = assumes features conditionally independent given class.</p>
+        <table class="mini-table">
+          <tr><th>Variant</th><th>Assumes</th><th>Best For</th></tr>
+          <tr><td><strong>Gaussian</strong></td><td>$P(x_j|y) \sim \mathcal{N}(\mu, \sigma^2)$</td><td>Continuous features</td></tr>
+          <tr><td><strong>Multinomial</strong></td><td>Word counts</td><td>Text / NLP ⭐</td></tr>
+          <tr><td><strong>Bernoulli</strong></td><td>Binary (0/1)</td><td>Word presence</td></tr>
+        </table>
+        <p class="desc"><strong>Laplace smoothing:</strong> $\theta_{jk} = \frac{\text{count} + \alpha}{\text{total} + \alpha p}$ — prevents zero probabilities.</p>
+        <div class="insight-box"><strong>Works despite wrong assumption:</strong> classification only needs correct <em>ranking</em>, not calibrated probabilities. Best with small data & text.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────────────────────────────────────────
+       CARD: DECISION TREES & ENSEMBLE METHODS
+       ────────────────────────────────────────────── -->
+  <div class="card phase7 span-2">
+    <div class="card-header"><span class="icon">🌳</span> Decision Trees & Ensemble Methods</div>
+    <div class="card-body" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem;">
+
+      <!-- Left Column -->
+      <div>
+        <div class="subsection">
+          <div class="subsection-title">🌱 Decision Tree</div>
+          <p class="desc">Sequence of yes/no splits. Greedy: tries every feature & threshold, picks best.</p>
+          <table class="mini-table">
+            <tr><th>Task</th><th>Split Criterion</th><th>Formula</th></tr>
+            <tr><td>Classification</td><td><strong>Gini</strong></td><td>$1 - \sum p_k^2$</td></tr>
+            <tr><td>Classification</td><td><strong>Entropy</strong></td><td>$-\sum p_k \log_2 p_k$</td></tr>
+            <tr><td>Regression</td><td><strong>MSE</strong></td><td>$\frac{1}{n}\sum(y_i - \bar{y})^2$</td></tr>
+          </table>
+          <p class="desc"><strong>Pruning:</strong> $R_\alpha(T) = R(T) + \alpha|T|$ — balance accuracy vs complexity.</p>
+          <div class="warning-box">⚠️ Single tree = high variance. Always use <strong>ensembles</strong> in practice.</div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title">🌲 Random Forest (Bagging)</div>
+          <ul class="dot-list">
+            <li>Train $B$ trees on bootstrap samples → average predictions</li>
+            <li>At each split: random $\sqrt{p}$ features (classification) or $p/3$ (regression)</li>
+            <li>Decorrelates trees → variance drops dramatically</li>
+            <li><strong>OOB error:</strong> ~37% unused data = free validation</li>
+            <li>Rarely overfits as you add more trees ✅</li>
+          </ul>
+          <div class="comparison-row">
+            <div class="comparison-item">
+              <div class="label" style="color: var(--accent-green);">Bagging</div>
+              Trees trained <strong>in parallel</strong> → reduces <strong>variance</strong>
+            </div>
+            <div class="comparison-item">
+              <div class="label" style="color: var(--accent-orange);">Boosting</div>
+              Trees trained <strong>sequentially</strong> → reduces <strong>bias</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div>
+        <div class="subsection">
+          <div class="subsection-title">🚀 Gradient Boosting (GBM)</div>
+          <ul class="flow-list">
+            <li>Start: predict average</li>
+            <li>Compute residuals: $r_i = y_i - \hat{y}_i$</li>
+            <li>Fit tree to residuals</li>
+            <li>Update: $\hat{y} \mathrel{+}= \eta \cdot \text{tree}$</li>
+            <li>Repeat. Small $\eta$ + many trees = best ✅</li>
+          </ul>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title">⚡ XGBoost / LightGBM / CatBoost</div>
+          <div class="formula-box">
+            $$\text{Obj} = \sum L(y_i, \hat{y}_i) + \gamma|T| + \lambda\sum w_j^2$$
+          </div>
+          <table class="mini-table">
+            <tr><th></th><th>XGBoost</th><th>LightGBM</th><th>CatBoost</th></tr>
+            <tr><td><strong>Speed</strong></td><td>Moderate</td><td>Fastest ⭐</td><td>Moderate</td></tr>
+            <tr><td><strong>Categoricals</strong></td><td>Encode</td><td>Native</td><td>Best ⭐</td></tr>
+            <tr><td><strong>Best for</strong></td><td>General</td><td>Large data</td><td>Out-of-box</td></tr>
+          </table>
+          <p class="desc"><strong>LightGBM:</strong> leaf-wise growth + GOSS + EFB for speed.</p>
+          <p class="desc"><strong>CatBoost:</strong> ordered target stats prevent leakage. Symmetric trees.</p>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title">🏆 Stacking & Voting</div>
+          <p class="desc"><strong>Stacking:</strong> Base model predictions → meta-learner. Use <strong>CV predictions</strong> to prevent leakage.</p>
+          <p class="desc"><strong>Soft voting:</strong> Average probabilities across models → usually better than hard (majority) voting.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════
+       UNSUPERVISED MODELS
+       ══════════════════════════════════════════════════ -->
+
+  <!-- ──────────────────────────────────────────────
+       CARD: CLUSTERING
+       ────────────────────────────────────────────── -->
+  <div class="card phase8">
+    <div class="card-header"><span class="icon">🔍</span> Clustering — K-Means, DBSCAN & GMM</div>
+    <div class="card-body">
+
+      <div class="subsection">
+        <div class="subsection-title">📍 K-Means</div>
+        <div class="formula-box highlight">
+          $$\text{WCSS} = \sum_{k=1}^{K}\sum_{\mathbf{x}_i \in C_k} \|\mathbf{x}_i - \boldsymbol{\mu}_k\|^2$$
+        </div>
+        <ul class="flow-list">
+          <li>Init $K$ centroids (K-Means++: spread out, $\propto d^2$)</li>
+          <li>Assign each point → nearest centroid</li>
+          <li>Update centroids → mean of assigned points</li>
+          <li>Repeat until convergence</li>
+        </ul>
+        <p class="desc"><strong>Choose $K$:</strong> Elbow method (WCSS plot) or Silhouette score: $s(i) = \frac{b(i)-a(i)}{\max(a(i),b(i))}$</p>
+        <div class="warning-box">⚠️ Assumes spherical, equal-size clusters. Sensitive to outliers.</div>
+      </div>
+
+      <hr class="sep">
+
+      <div class="subsection">
+        <div class="subsection-title">🔗 DBSCAN — Density-Based</div>
+        <p class="desc">Finds clusters as <strong>dense regions</strong>. No need to specify $K$. Detects outliers automatically.</p>
+        <table class="mini-table">
+          <tr><th>Point Type</th><th>Condition</th></tr>
+          <tr><td><strong>Core</strong></td><td>$\geq$ minPts neighbors within $\epsilon$</td></tr>
+          <tr><td><strong>Border</strong></td><td>Near a core point, < minPts</td></tr>
+          <tr><td><strong>Noise</strong></td><td>Neither → <strong>outlier</strong></td></tr>
+        </table>
+        <p class="desc">Finds <strong>arbitrary shapes</strong>. Struggles with varying densities.</p>
+      </div>
+
+      <hr class="sep">
+
+      <div class="subsection">
+        <div class="subsection-title">🌀 Gaussian Mixture Model (Soft Clustering)</div>
+        <div class="formula-box">
+          $$P(\mathbf{x}) = \sum_{k=1}^{K} \pi_k \mathcal{N}(\mathbf{x}|\boldsymbol{\mu}_k, \boldsymbol{\Sigma}_k)$$
+        </div>
+        <p class="desc"><strong>EM algorithm:</strong> E-step (assign soft probs) → M-step (update $\mu, \Sigma, \pi$) → repeat.</p>
+        <p class="desc"><strong>K-Means is a special case</strong> of GMM (hard assignments, spherical equal covariance).</p>
+        <p class="desc">Choose $K$ via <strong>BIC</strong> (Bayesian Info Criterion).</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────────────────────────────────────────
+       CARD: DIMENSIONALITY REDUCTION
+       ────────────────────────────────────────────── -->
+  <div class="card phase8">
+    <div class="card-header"><span class="icon">🔬</span> Dimensionality Reduction — PCA, t-SNE & UMAP</div>
+    <div class="card-body">
+
+      <div class="subsection">
+        <div class="subsection-title">📊 PCA — Principal Component Analysis</div>
+        <ul class="flow-list">
+          <li>Standardize data ($\mu=0$, $\sigma=1$) — <strong>mandatory</strong></li>
+          <li>Compute covariance: $\boldsymbol{\Sigma} = \frac{1}{n-1}\mathbf{X}^T\mathbf{X}$</li>
+          <li>Eigendecompose: $\boldsymbol{\Sigma}\mathbf{v}_k = \lambda_k\mathbf{v}_k$</li>
+          <li>Keep top-$k$ eigenvectors (95% variance rule)</li>
+          <li>Transform: $\mathbf{Z} = \mathbf{X}\mathbf{V}_k$</li>
+        </ul>
+        <div class="formula-box">
+          $$\text{Explained Variance}_k = \frac{\lambda_k}{\sum_i \lambda_i}$$
+        </div>
+        <div class="warning-box">⚠️ Linear only. Components hard to interpret. Variance ≠ importance.</div>
+      </div>
+
+      <div class="subsection">
+        <div class="subsection-title">🎨 Kernel PCA</div>
+        <p class="desc">Apply kernel trick to PCA for <strong>non-linear</strong> dimensionality reduction: $K(\mathbf{x}_i, \mathbf{x}_j) = \phi(\mathbf{x}_i) \cdot \phi(\mathbf{x}_j)$</p>
+      </div>
+
+      <hr class="sep">
+
+      <div class="subsection">
+        <div class="subsection-title">🌈 t-SNE & UMAP — Visualization</div>
+        <table class="mini-table">
+          <tr><th></th><th>t-SNE</th><th>UMAP ⭐</th></tr>
+          <tr><td><strong>Speed</strong></td><td>Slow $O(n^2)$</td><td>Much faster</td></tr>
+          <tr><td><strong>Global structure</strong></td><td>Poorly preserved</td><td>Better preserved</td></tr>
+          <tr><td><strong>New data</strong></td><td>No transform</td><td>Can transform ✅</td></tr>
+          <tr><td><strong>As features</strong></td><td>❌ Don't use</td><td>✅ Can use</td></tr>
+        </table>
+        <p class="desc">t-SNE uses KL divergence to match neighbor probabilities. Perplexity 30–50 default.</p>
+        <div class="warning-box">⚠️ t-SNE cluster sizes/distances are <strong>NOT meaningful</strong>!</div>
+      </div>
+
+      <hr class="sep">
+
+      <div class="subsection">
+        <div class="subsection-title">🆚 Model Selection Quick Reference</div>
+        <table class="mini-table" style="font-size:0.62rem">
+          <tr><th>Model</th><th>Type</th><th>Boundary</th><th>Best When</th></tr>
+          <tr><td>Linear Reg</td><td>Regression</td><td>Linear</td><td>Interpretability, clean data</td></tr>
+          <tr><td>Logistic Reg</td><td>Classification</td><td>Linear</td><td>Calibrated probs, baseline</td></tr>
+          <tr><td>SVM (RBF)</td><td>Classification</td><td>Non-linear</td><td>Small-med data, text</td></tr>
+          <tr><td>KNN</td><td>Both</td><td>Non-linear</td><td>Small data, baseline</td></tr>
+          <tr><td>Naive Bayes</td><td>Classification</td><td>Non-linear</td><td>Text, tiny data, fast</td></tr>
+          <tr><td>Random Forest</td><td>Both</td><td>Non-linear</td><td>Tabular data, robustness</td></tr>
+          <tr><td>XGBoost/LGBM</td><td>Both</td><td>Non-linear</td><td>Tabular data ⭐ (best)</td></tr>
+          <tr><td>K-Means</td><td>Clustering</td><td>Spherical</td><td>Large data, known $K$</td></tr>
+          <tr><td>DBSCAN</td><td>Clustering</td><td>Arbitrary</td><td>Noise, unknown $K$</td></tr>
+          <tr><td>PCA</td><td>Dim. Reduction</td><td>Linear</td><td>Preprocessing, viz</td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ──────────────────────────────────────────────
+       CARD: EVALUATION METRICS
+       ────────────────────────────────────────────── -->
+  <div class="card phase6 span-2">
+    <div class="card-header"><span class="icon">📈</span> Evaluate Your Model's Performance</div>
+    <div class="card-body" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem;">
+
+      <!-- Left Column -->
+      <div>
+        <div class="subsection">
+          <div class="subsection-title">📊 Classification Metrics</div>
+          <table class="mini-table">
+            <tr><th>Metric</th><th>Formula</th><th>Answers</th></tr>
+            <tr><td><strong>Accuracy</strong></td><td>$\frac{TP+TN}{\text{Total}}$</td><td>Overall correctness ⚠️</td></tr>
+            <tr><td><strong>Precision</strong></td><td>$\frac{TP}{TP+FP}$</td><td>Of flagged +, how many real?</td></tr>
+            <tr><td><strong>Recall</strong></td><td>$\frac{TP}{TP+FN}$</td><td>Of actual +, how many caught?</td></tr>
+            <tr><td><strong>F1</strong></td><td>$\frac{2PR}{P+R}$</td><td>Harmonic mean of P & R</td></tr>
+            <tr><td><strong>Specificity</strong></td><td>$\frac{TN}{TN+FP}$</td><td>Of actual −, how many rejected?</td></tr>
+          </table>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title">🎯 When to Prioritize What</div>
+          <table class="mini-table">
+            <tr><th>Priority</th><th>When</th><th>Example</th></tr>
+            <tr><td style="color:#6ee7b7"><strong>Precision</strong></td><td>FP costly</td><td>Spam filter</td></tr>
+            <tr><td style="color:#fca5a5"><strong>Recall</strong></td><td>FN costly</td><td>Cancer detection</td></tr>
+            <tr><td style="color:#93c5fd"><strong>F1</strong></td><td>Both matter</td><td>General purpose</td></tr>
+          </table>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title">📈 Probabilistic Metrics</div>
+          <table class="mini-table">
+            <tr><th>Metric</th><th>What</th></tr>
+            <tr><td><strong>AUC-ROC</strong></td><td>Ranking quality across thresholds. 1 = perfect, 0.5 = random</td></tr>
+            <tr><td><strong>PR AUC</strong></td><td>Better for <strong>imbalanced</strong> data</td></tr>
+            <tr><td><strong>Log Loss</strong></td><td>Probability calibration quality</td></tr>
+            <tr><td><strong>Brier Score</strong></td><td>MSE for probabilities [0,1]</td></tr>
+          </table>
+          <div class="insight-box"><strong>Balanced data → AUC-ROC. Imbalanced → PR AUC.</strong> Never rely on accuracy alone.</div>
+        </div>
+      </div>
+
+      <!-- Right Column -->
+      <div>
+        <div class="subsection">
+          <div class="subsection-title">📉 Regression Metrics</div>
+          <table class="mini-table">
+            <tr><th>Metric</th><th>Formula</th><th>Outlier?</th></tr>
+            <tr><td><strong>MAE</strong></td><td>$\frac{1}{n}\sum|y_i - \hat{y}_i|$</td><td>Low</td></tr>
+            <tr><td><strong>MSE</strong></td><td>$\frac{1}{n}\sum(y_i - \hat{y}_i)^2$</td><td>High</td></tr>
+            <tr><td><strong>RMSE</strong></td><td>$\sqrt{\text{MSE}}$</td><td>High</td></tr>
+            <tr><td><strong>MAPE</strong></td><td>$\frac{100}{n}\sum|\frac{y_i - \hat{y}_i}{y_i}|$</td><td>⚠️ $y ≈ 0$</td></tr>
+            <tr><td><strong>$R^2$</strong></td><td>$1 - \frac{\sum(y_i - \hat{y}_i)^2}{\sum(y_i - \bar{y})^2}$</td><td>Mod</td></tr>
+          </table>
+          <div class="comparison-row">
+            <div class="comparison-item">
+              <div class="label" style="color:var(--accent-green)">$R^2 = 1$</div>
+              Perfect predictions
+            </div>
+            <div class="comparison-item">
+              <div class="label" style="color:var(--accent-orange)">$R^2 = 0$</div>
+              Same as predicting $\bar{y}$
+            </div>
+            <div class="comparison-item">
+              <div class="label" style="color:var(--accent-red)">$R^2 < 0$</div>
+              Worse than $\bar{y}$!
+            </div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title">🗺️ The Confusion Matrix</div>
+          <div style="font-family: var(--font-mono); font-size: 0.63rem; background: rgba(0,0,0,0.2); border-radius: var(--radius-sm); padding: 0.5rem; line-height: 1.6; color: var(--text-secondary);">
+            <div style="text-align:center; margin-bottom:0.2rem; color: var(--text-muted);">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;PREDICTED</div>
+            <div style="text-align:center; color: var(--text-muted);">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#6ee7b7">Pos</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#fca5a5">Neg</span></div>
+            <div><span style="color: var(--text-muted);">Actual </span><span style="color:#6ee7b7">Pos</span>&nbsp;│ <span style="color:#34d399; font-weight:700">TP</span> &nbsp;&nbsp;&nbsp;&nbsp;│ <span style="color:#ef4444; font-weight:700">FN</span> &nbsp;&nbsp;&nbsp;│</div>
+            <div><span style="color: var(--text-muted);">Actual </span><span style="color:#fca5a5">Neg</span>&nbsp;│ <span style="color:#ef4444; font-weight:700">FP</span> &nbsp;&nbsp;&nbsp;&nbsp;│ <span style="color:#34d399; font-weight:700">TN</span> &nbsp;&nbsp;&nbsp;│</div>
+          </div>
+        </div>
+
+        <div class="subsection">
+          <div class="subsection-title">🧩 Full Math → ML Map</div>
+          <table class="mini-table" style="font-size:0.62rem">
+            <tr><th>Math</th><th>Powers</th></tr>
+            <tr><td>Dot product</td><td>Linear predictions, cosine similarity</td></tr>
+            <tr><td>Eigen/SVD</td><td>PCA, spectral clustering, RecSys</td></tr>
+            <tr><td>Gradient/Chain rule</td><td>Gradient descent, backprop</td></tr>
+            <tr><td>Bayes' Theorem</td><td>Naive Bayes, MAP, Bayesian inference</td></tr>
+            <tr><td>MLE/MAP</td><td>Derive loss fns, regularization</td></tr>
+            <tr><td>Entropy/Cross-Entropy</td><td>Decision trees, classification loss</td></tr>
+            <tr><td>KL Divergence</td><td>VAEs, knowledge distillation</td></tr>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ════════════════════════════════════════════════════════════
+     FOOTER
+     ════════════════════════════════════════════════════════════ -->
+<footer class="footer">
+  Machine Learning — Complete Cheat Sheet &nbsp;·&nbsp; Math, Models & Metrics &nbsp;·&nbsp; All formulas, no sklearn
+</footer>
+
+</body>
+</html>

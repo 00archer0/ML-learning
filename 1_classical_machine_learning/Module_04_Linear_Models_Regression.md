@@ -341,7 +341,7 @@ After training, how do we score our model's performance on unseen test data?
 #### 7.1 Distance-Based Metrics (Error Scales)
 
 * **Mean Absolute Error (MAE):** The average raw distance our predictions are off.
-  $$\text{MAE} = \frac{1}{n} \sum |y_i - \hat{y}_i|$$
+  $$\text{MAE} = \frac{1}{n} \sum \lvert y_i - \hat{y}_i\rvert$$
   * *Interview Focus:* Highly robust to outliers. Extremely easy to explain to business stakeholders.
 * **Mean Squared Error (MSE):** The average squared prediction error.
   $$\text{MSE} = \frac{1}{n} \sum (y_i - \hat{y}_i)^2$$
