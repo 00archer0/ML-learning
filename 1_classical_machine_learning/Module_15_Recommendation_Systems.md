@@ -266,53 +266,6 @@ These are hidden dimensions that the model **discovers automatically**. For movi
 
 The model doesn't know these labels — it discovers the structure from data.
 
----
-
-### 💡 The Big Picture: How Matrix Factorization, SVD, and ALS Connect
-
-If you are confused about how these three terms fit together, think of them as different parts of building a house:
-
-```
-┌────────────────────────────────────────────────────────────────────────┐
-│ 1. THE GOAL (Concept): Matrix Factorization                            │
-│    "We want to represent Users and Items as small, dense vectors."     │
-└───────────────────────────────────┬────────────────────────────────────┘
-                                    │
-                                    ▼
-┌────────────────────────────────────────────────────────────────────────┐
-│ 2. THE FORMULATION (Model / Objective): SVD / Funk SVD                 │
-│    "This is the specific math formula and loss function we want to      │
-│     minimize (using ratings, user biases, item biases, and L2 reg)."   │
-└───────────────────────────────────┬────────────────────────────────────┘
-                                    │
-                         ┌──────────┴──────────┐
-                         ▼                     ▼
-┌───────────────────────────────────┐ ┌───────────────────────────────────┐
-│ 3a. SOLVER A: SGD                 │ │ 3b. SOLVER B: ALS                 │
-│     (Stochastic Gradient Descent) │ │     (Alternating Least Squares)   │
-│     Update both User & Item       │ │     Fix Users, solve for Items.   │
-│     vectors slightly with each    │ │     Then fix Items, solve for     │
-│     rating, step-by-step.         │ │     Users. Repeat. (Parallelizable)│
-└───────────────────────────────────┘ └───────────────────────────────────┘
-```
-
-#### 1. Matrix Factorization is the **Concept / Goal**
-It is the generic name for any method that takes a giant user-item matrix $R$ and splits it into $U \times V^T$. It is the *philosophy* of using latent factors.
-
-#### 2. SVD (Singular Value Decomposition) is the **Mathematical Inspiration & Model**
-*   **Pure SVD:** A classical math theorem that does this split perfectly—but *only* if the matrix has no missing values. Since 99% of a rating matrix is missing, pure SVD doesn't work.
-*   **Funk SVD (Regularized SVD):** The machine learning adaptation. It says: *"Let's write a formula that simulates SVD but only measures the error on the ratings we actually know, while using regularization to prevent overfitting."* When people say "SVD" in recommendation systems, they almost always mean **Funk SVD**.
-
-#### 3. ALS (Alternating Least Squares) is the **Optimization Algorithm (Solver)**
-Once you have the Funk SVD math formula (the objective function), how do you actually find the optimal numbers to put in $U$ and $V$? You need an optimization solver:
-*   **SGD (Stochastic Gradient Descent):** You look at a rating, calculate the prediction error, and tweak the user and item vectors slightly in the direction that reduces error. Do this millions of times.
-*   **ALS (Alternating Least Squares):** Since multiplying $U$ and $V$ makes the math non-linear and hard to solve all at once, ALS simplifies it:
-    1. Act like the user vectors ($U$) are permanent. Now the math is simple linear regression! Solve for the perfect item vectors ($V$) in one step.
-    2. Act like the item vectors ($V$) are permanent. Solve for the perfect user vectors ($U$) in one step.
-    3. Alternate back and forth until the numbers stop changing.
-
----
-
 #### SVD (Singular Value Decomposition)
 
 The mathematical foundation. Decompose $R$ into:
