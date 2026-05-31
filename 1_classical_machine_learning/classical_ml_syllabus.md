@@ -464,7 +464,7 @@
 
 ---
 
-## Module 14: Anomaly Detection
+## Module 14: Anomaly Detection (in very detail)
 
 - Point Anomalies, Contextual Anomalies, Collective Anomalies
 - Statistical Methods:
@@ -483,7 +483,7 @@
 
 ---
 
-## Module 15: Recommendation Systems (Brief Overview)
+## Module 15: Recommendation Systems (must be in detail)
 
 - Content-Based Filtering (Feature similarity)
 - Collaborative Filtering:
@@ -525,20 +525,20 @@
 
 ## Module 17: ML System Design & Production (Interview Scenarios)
 
-### End-to-End ML Pipeline Design
+### End-to-End ML Pipeline Design (in very detail)
 - Data Ingestion → Validation → Transformation → Training → Evaluation → Serving
 - Feature Store Design
 - Online vs. Offline Feature Computation
 - A/B Testing ML Models
 
-### Common Interview System Design Questions
+### Common Interview System Design Questions (in very detail)
 - Design a fraud detection system
 - Design a recommendation engine
 - Design a churn prediction pipeline
 - Design a search ranking system
 - Design a real-time spam classifier
 
-### MLOps Concepts
+### MLOps Concepts (in very detail)
 - Model Versioning & Experiment Tracking (MLflow, Weights & Biases)
 - CI/CD for ML Pipelines
 - Model Monitoring: Data Drift, Concept Drift, Performance Degradation
@@ -547,22 +547,6 @@
 - Model Retraining Strategies (Scheduled, Triggered, Online Learning)
 
 ---
-
-## Module 18: Practical Coding Patterns & Interview Tips
-
-### Sklearn Pipeline Best Practices
-- `Pipeline` and `ColumnTransformer` for reproducible preprocessing
-- Custom Transformers
-- Avoiding Data Leakage in Pipelines (Fit on train only!)
-
-### Common Interview Coding Challenges
-- Implement Linear Regression from scratch (gradient descent)
-- Implement Logistic Regression from scratch
-- Implement K-Means from scratch
-- Implement Decision Tree (ID3/CART) from scratch
-- Implement KNN from scratch
-- Implement PCA from scratch
-- Implement Gradient Boosting from scratch (simplified)
 
 ### Quick Reference: When to Use What
 
